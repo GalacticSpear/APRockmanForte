@@ -1,0 +1,193 @@
+from dataclasses import dataclass
+
+from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle
+
+class StartingCharacter(Choice):
+    """
+    Which character the player should start with, or if both Rockman and Forte should be available from start.
+    """
+
+    display_name = "Starting Character(s)"
+
+    option_rockman = 0
+    option_forte = 1
+    option_rockmanforte = 2
+
+    default = option_rockman
+
+class StartingAccessCodes(Choice):
+    """
+    How many Robot Master Access Codes you start the game with:
+    - Vanilla: Start with 3 Robot Master stages available
+    - Classic: Start with only one Robot Master stage available
+    """
+
+    display_name = "Starting Amount of Access Codes"
+
+    option_vanilla = 0
+    option_classic = 1
+
+    default = option_vanilla
+
+'''
+
+class CrystalGateAccessType(Choice):
+    """
+    How the player will be able to access Crystal Gate
+    - Open: Crystal Gate will be available from start
+    - Randomized: Crystal Gate will only be unlocked after finding it's Access Code
+    """
+
+    display_name = "Crystals Required"
+
+    option_open = 0
+    option_randomized = 1
+
+    default = option_open
+    
+'''
+
+class AbilityShuffle(Toggle):
+    """
+    Basic abilities from both Rockman and Forte will be randomized:
+    - Slide
+    - Charge
+    - Directional Shots
+    - Double Jump
+    - Dash
+    """
+    display_name = "Ability Shuffle"
+
+class CheckpointTeleporter(Toggle):
+    """
+    Checkpoint Teleporter is a new item added to the randomizer, which allows the player to choose which checkpoint to start with in the stage select, even if the player didn't reach it normally yet.
+
+    Enable it to add it to the pool.
+    """
+    display_name = "Add Checkpoint Teleporter to the Pool"
+
+class FinalStagesCheckpoints(Toggle):
+    """
+    Keep enabled for the logic to always expect the player to have Checkpoint Teleporter for Fortress Stages (Ignored if Checkpoint Teleporter is disabled)
+    """
+    display_name = "Final Stages Checkpoints"
+
+class CDsRequired(Range):
+    """
+    Percentage of CDs Required to unlock the final stages
+    """
+
+    display_name = "CDs Required"
+
+    range_start = 35
+    range_end = 100
+    default = 75
+
+class RobotMastersRequired(Range):
+    """
+    How many robot master stages you need to beat to unlock the final stages
+    """
+
+    display_name = "Robot Masters Required"
+
+    range_start = 0
+    range_end = 8
+    default = 6
+
+class CrystalsRequired(Range):
+    """
+    How many Crystals you need to destroy to unlock the final stages
+    """
+
+    display_name = "Crystals Required"
+
+    range_start = 0
+    range_end = 8
+    default = 4
+
+class FinalStagesChecks(Toggle):
+    """
+    Add Checks to the mid-bosses and Robot Master rematches in the Fortress Stages
+    """
+    display_name = "Final Stages Checks"
+
+    option_only_stage_clears = 0
+    option_all_bosses = 1
+
+    default = option_only_stage_clears
+
+class RobotMasterWeakness(Choice):
+    """
+    How the logic will adapt to the way you fight the first 8 robot masters:
+    Weakness = Logic always expects the player to have the robot master weakness
+    Upgraded Buster = Logic expects the player to at least have either Rockman and his charged buster or Bass and his Super Shot
+    Minimum = Only the bare minimum is expected to defeat the robot masters
+    """
+    display_name = "Robot Master Weakness Logic"
+
+    option_weakness = 0
+    option_upgraded_buster = 1
+    option_minimum = 2
+
+    default = option_weakness
+
+class InfiniteLives(Toggle):
+    """
+    Turn on if you want to have infinite lives
+    """
+    display_name = "Infinite Lives"
+
+class LogicDifficulty(Choice):
+    """
+    Normal: Always expects to get to the locations in the intended way
+    Hard: Logic might expect some precise movement, creative weapons usage and midair ice wall jumps
+    """
+
+    display_name = "Logic Difficulty"
+
+    option_normal = 0
+    option_hard = 1
+
+    default = option_normal
+
+class SkipGroundManCD(Toggle):
+    """
+    Enable to skip the CD at the end of Ground Man's stage
+    """
+    display_name = "Skip Final CD in Ground Man's Stage"
+
+@dataclass
+class RockmanForteOptions(PerGameCommonOptions):
+    starting_character: StartingCharacter
+    starting_access_codes: StartingAccessCodes
+    #crystal_gate_access_type: CrystalGateAccessType
+    ability_shuffle: AbilityShuffle
+    checkpoint_teleporter: CheckpointTeleporter
+    cds_required: CDsRequired
+    robot_masters_required: RobotMastersRequired
+    crystals_required: CrystalsRequired
+    final_stages_checks: FinalStagesChecks
+    infinite_lives: InfiniteLives
+    logic_difficulty: LogicDifficulty
+    final_stages_checkpoints: FinalStagesCheckpoints
+    robot_masters_weakness: RobotMasterWeakness
+    skip_groundman_cd: SkipGroundManCD
+
+option_groups = [
+    OptionGroup(
+        "General Options",
+        [StartingCharacter, StartingAccessCodes],
+    ),
+    OptionGroup(
+        "Randomized Items",
+        [AbilityShuffle, CheckpointTeleporter, FinalStagesCheckpoints],
+    ),
+    OptionGroup(
+        "Goals",
+        [CDsRequired, RobotMastersRequired, CrystalsRequired, FinalStagesChecks],
+    ),
+    OptionGroup(
+        "Difficulty Options",
+        [InfiniteLives, LogicDifficulty, RobotMasterWeakness, SkipGroundManCD],
+    ),
+]
