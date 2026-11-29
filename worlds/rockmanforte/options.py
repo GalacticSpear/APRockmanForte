@@ -32,19 +32,6 @@ class StartingAccessCodes(Choice):
 
     default = option_vanilla
 
-class AbilityShuffle(OptionSet):
-    """
-    Basic abilities from both Rockman and Forte will be randomized:
-    - Slide
-    - Charge
-    - Directional Shots
-    - Double Jump
-    - Dash
-    """
-    display_name = "Ability Shuffle"
-    default = {ability for ability in abilities_table}
-    valid_keys = {ability for ability in abilities_table}
-
 class BlacklistedAccessCodes(OptionSet):
     """
     List of access codes that should not appear at the start of the game, valid options:
@@ -57,9 +44,22 @@ class BlacklistedAccessCodes(OptionSet):
     - Tengu Man Access Codes
     - Magic Man Access Codes
     """
-    display_name = "Ability Shuffle"
+    display_name = "Blacklisted Starting Access Codes"
     default = {}
     valid_keys = {access_code for access_code in access_codes_table}
+
+class AbilityShuffle(OptionSet):
+    """
+    Basic abilities from both Rockman and Forte will be randomized:
+    - Slide
+    - Charge
+    - Directional Shots
+    - Double Jump
+    - Dash
+    """
+    display_name = "Ability Shuffle"
+    default = {ability for ability in abilities_table}
+    valid_keys = {ability for ability in abilities_table}
 
 # ------------------------ GOAL OPTIONS ------------------------
 
@@ -202,7 +202,7 @@ class RockmanForteOptions(PerGameCommonOptions):
 option_groups = [
     OptionGroup(
         "General Options",
-        [StartingCharacter, StartingAccessCodes, AbilityShuffle, BlacklistedAccessCodes],
+        [StartingCharacter, StartingAccessCodes, BlacklistedAccessCodes, AbilityShuffle],
     ),
     OptionGroup(
         "Goals",
