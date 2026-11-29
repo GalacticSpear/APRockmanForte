@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 
-from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle
+from .items import abilities_table, access_codes_table
+from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle, OptionSet
+
+# ------------------------ GENERAL OPTIONS ------------------------
 
 class StartingCharacter(Choice):
     """
@@ -29,25 +32,7 @@ class StartingAccessCodes(Choice):
 
     default = option_vanilla
 
-'''
-
-class CrystalGateAccessType(Choice):
-    """
-    How the player will be able to access Crystal Gate
-    - Open: Crystal Gate will be available from start
-    - Randomized: Crystal Gate will only be unlocked after finding it's Access Code
-    """
-
-    display_name = "Crystals Required"
-
-    option_open = 0
-    option_randomized = 1
-
-    default = option_open
-    
-'''
-
-class AbilityShuffle(Toggle):
+class AbilityShuffle(OptionSet):
     """
     Basic abilities from both Rockman and Forte will be randomized:
     - Slide
@@ -57,20 +42,26 @@ class AbilityShuffle(Toggle):
     - Dash
     """
     display_name = "Ability Shuffle"
+    default = {ability for ability in abilities_table}
+    valid_keys = {ability for ability in abilities_table}
 
-class CheckpointTeleporter(Toggle):
+class BlacklistedAccessCodes(OptionSet):
     """
-    Checkpoint Teleporter is a new item added to the randomizer, which allows the player to choose which checkpoint to start with in the stage select, even if the player didn't reach it normally yet.
+    List of access codes that should not appear at the start of the game, valid options:
+    - Cold Man Access Codes
+    - Astro Man Access Codes
+    - Ground Man Access Codes
+    - Burner Man Access Codes
+    - Pirate Man Access Codes
+    - Dynamo Man Access Codes
+    - Tengu Man Access Codes
+    - Magic Man Access Codes
+    """
+    display_name = "Ability Shuffle"
+    default = {}
+    valid_keys = {access_code for access_code in access_codes_table}
 
-    Enable it to add it to the pool.
-    """
-    display_name = "Add Checkpoint Teleporter to the Pool"
-
-class FinalStagesCheckpoints(Toggle):
-    """
-    Keep enabled for the logic to always expect the player to have Checkpoint Teleporter for Fortress Stages (Ignored if Checkpoint Teleporter is disabled)
-    """
-    display_name = "Final Stages Checkpoints"
+# ------------------------ GOAL OPTIONS ------------------------
 
 class CDsRequired(Range):
     """
@@ -103,7 +94,7 @@ class CrystalsRequired(Range):
 
     range_start = 0
     range_end = 8
-    default = 4
+    default = 6
 
 class FinalStagesChecks(Toggle):
     """
@@ -115,6 +106,8 @@ class FinalStagesChecks(Toggle):
     option_all_bosses = 1
 
     default = option_only_stage_clears
+
+# ------------------------ DIFFICULTY OPTIONS ------------------------
 
 class RobotMasterWeakness(Choice):
     """
@@ -130,12 +123,6 @@ class RobotMasterWeakness(Choice):
     option_minimum = 2
 
     default = option_weakness
-
-class InfiniteLives(Toggle):
-    """
-    Turn on if you want to have infinite lives
-    """
-    display_name = "Infinite Lives"
 
 class LogicDifficulty(Choice):
     """
@@ -155,32 +142,67 @@ class SkipGroundManCD(Toggle):
     Enable to skip the CD at the end of Ground Man's stage
     """
     display_name = "Skip Final CD in Ground Man's Stage"
+    default = False
+
+# ------------------------ QOL OPTIONS ------------------------
+
+class InfiniteLives(Toggle):
+    """
+    Turn on if you want to have infinite lives
+    """
+    display_name = "Infinite Lives"
+    default = False
+
+class RechargeWeapons(Toggle):
+    """
+    Recharge all weapons after dying²
+    """
+    display_name = "Recharge all weapons after dying"
+    default = True
+
+class CheckpointTeleporter(Toggle):
+    """
+    Checkpoint Teleporter is a new item added to the randomizer, which allows the player to choose which checkpoint to start with in the stage select, even if the player didn't reach it normally yet.
+
+    Enable it to add it to the pool.
+    """
+    display_name = "Add Checkpoint Teleporter to the Pool"
+    default = True
+
+class FinalStagesCheckpoints(Toggle):
+    """
+    Keep enabled for the logic to always expect the player to have Checkpoint Teleporter for Fortress Stages (Ignored if Checkpoint Teleporter is disabled)
+    """
+    display_name = "Final Stages Checkpoints"
+    default = False
+
+# ------------------------------------------------------------------------------------------------
 
 @dataclass
 class RockmanForteOptions(PerGameCommonOptions):
     starting_character: StartingCharacter
     starting_access_codes: StartingAccessCodes
-    #crystal_gate_access_type: CrystalGateAccessType
     ability_shuffle: AbilityShuffle
-    checkpoint_teleporter: CheckpointTeleporter
+    blacklisted_access_codes: BlacklistedAccessCodes
+
     cds_required: CDsRequired
     robot_masters_required: RobotMastersRequired
     crystals_required: CrystalsRequired
     final_stages_checks: FinalStagesChecks
-    infinite_lives: InfiniteLives
+
     logic_difficulty: LogicDifficulty
-    final_stages_checkpoints: FinalStagesCheckpoints
     robot_masters_weakness: RobotMasterWeakness
     skip_groundman_cd: SkipGroundManCD
+
+    infinite_lives: InfiniteLives
+    recharge_weapons: RechargeWeapons
+    checkpoint_teleporter: CheckpointTeleporter
+    final_stages_checkpoints: FinalStagesCheckpoints
 
 option_groups = [
     OptionGroup(
         "General Options",
-        [StartingCharacter, StartingAccessCodes],
-    ),
-    OptionGroup(
-        "Randomized Items",
-        [AbilityShuffle, CheckpointTeleporter, FinalStagesCheckpoints],
+        [StartingCharacter, StartingAccessCodes, AbilityShuffle, BlacklistedAccessCodes],
     ),
     OptionGroup(
         "Goals",
@@ -188,6 +210,10 @@ option_groups = [
     ),
     OptionGroup(
         "Difficulty Options",
-        [InfiniteLives, LogicDifficulty, RobotMasterWeakness, SkipGroundManCD],
+        [LogicDifficulty, RobotMasterWeakness, SkipGroundManCD],
+    ),
+    OptionGroup(
+        "Quality of Life Options",
+        [InfiniteLives, RechargeWeapons, CheckpointTeleporter, FinalStagesCheckpoints],
     ),
 ]
