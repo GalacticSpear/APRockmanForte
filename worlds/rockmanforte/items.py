@@ -1,5 +1,6 @@
 import typing
 import names as ItemName
+import random
 
 from BaseClasses import Item, ItemClassification
 
@@ -31,14 +32,14 @@ access_codes_table = {
 }
 
 weapons_table = {
-    ItemName.ice_wall:          ItemData(STARTING_ID + 0x000A, ItemClassification.progression),
-    ItemName.copy_vision:       ItemData(STARTING_ID + 0x000B, ItemClassification.progression),
-    ItemName.spread_drill:      ItemData(STARTING_ID + 0x000C, ItemClassification.progression),
-    ItemName.wave_burner:       ItemData(STARTING_ID + 0x000D, ItemClassification.progression),
-    ItemName.remote_mine:       ItemData(STARTING_ID + 0x000E, ItemClassification.progression),
-    ItemName.lightning_bolt:    ItemData(STARTING_ID + 0x000F, ItemClassification.progression),
-    ItemName.tengu_blade:       ItemData(STARTING_ID + 0x0010, ItemClassification.progression),
-    ItemName.magic_card:        ItemData(STARTING_ID + 0x0011, ItemClassification.progression),
+    ItemName.ice_wall:          ItemData(STARTING_ID + 0x000A, ItemClassification.progression | ItemClassification.useful),
+    ItemName.copy_vision:       ItemData(STARTING_ID + 0x000B, ItemClassification.progression | ItemClassification.useful),
+    ItemName.spread_drill:      ItemData(STARTING_ID + 0x000C, ItemClassification.progression | ItemClassification.useful),
+    ItemName.wave_burner:       ItemData(STARTING_ID + 0x000D, ItemClassification.progression | ItemClassification.useful),
+    ItemName.remote_mine:       ItemData(STARTING_ID + 0x000E, ItemClassification.progression | ItemClassification.useful),
+    ItemName.lightning_bolt:    ItemData(STARTING_ID + 0x000F, ItemClassification.progression | ItemClassification.useful),
+    ItemName.tengu_blade:       ItemData(STARTING_ID + 0x0010, ItemClassification.progression | ItemClassification.useful),
+    ItemName.magic_card:        ItemData(STARTING_ID + 0x0011, ItemClassification.progression | ItemClassification.useful),
 }
 
 abilities_table = {
@@ -64,7 +65,7 @@ common_item_table = {
 
 both_upgrades_table = {
     ItemName.spike_saver:       ItemData(STARTING_ID + 0x001E, ItemClassification.progression | ItemClassification.useful),
-    ItemName.surprise_shell:   ItemData(STARTING_ID + 0x001F, ItemClassification.filler),
+    ItemName.surprise_shell:    ItemData(STARTING_ID + 0x001F, ItemClassification.useful),
     ItemName.energy_balancer:   ItemData(STARTING_ID + 0x0020, ItemClassification.useful),
     ItemName.check_teleporter:  ItemData(STARTING_ID + 0x0021, ItemClassification.progression | ItemClassification.useful),
     ItemName.tv_phone:          ItemData(STARTING_ID + 0x0022, ItemClassification.useful),
@@ -92,11 +93,10 @@ forte_upgrades_table = {
     ItemName.super_booster:     ItemData(STARTING_ID + 0x0032, ItemClassification.useful),
     ItemName.super_shot:        ItemData(STARTING_ID + 0x0033, ItemClassification.progression | ItemClassification.useful),
     ItemName.hyper_shot:        ItemData(STARTING_ID + 0x0034, ItemClassification.useful),
-    ItemName.treble_boost:      ItemData(STARTING_ID + 0x0035, ItemClassification.progression),
+    ItemName.treble_boost:      ItemData(STARTING_ID + 0x0035, ItemClassification.progression | ItemClassification.useful),
 }
 
 events_table = {
-    #ItemName.crystal_gate:      ItemData(STARTING_ID + 0x0036, ItemClassification.progression | ItemClassification.progression_skip_balancing),
     ItemName.stage_clears:      ItemData(STARTING_ID + 0x0037, ItemClassification.progression_skip_balancing),
     ItemName.crystal:           ItemData(STARTING_ID + 0x0038, ItemClassification.progression_skip_balancing),
     ItemName.victory:           ItemData(STARTING_ID + 0x0039, ItemClassification.progression_skip_balancing)
@@ -116,3 +116,29 @@ item_table = {
 }
 
 lookup_id_to_name: typing.Dict[int, str] = {data.code: item_name for item_name, data in item_table.items() if data.code}
+
+def create_all_items(self) -> str:
+    itempool = []
+
+    # Starting Character(s)
+    if self.options.starting_character.value == self.options.StartingCharacter.option_rockman:
+        self.multiworld.push_precollected(self.create_item(ItemName.rockman))
+        itempool += [self.create_item(ItemName.forte)]
+    elif self.options.starting_character.value == self.options.StartingCharacter.option_forte:
+        self.multiworld.push_precollected(self.create_item(ItemName.forte))
+        itempool += [self.create_item(ItemName.rockman)]
+    else:
+        self.multiworld.push_precollected(self.create_item(ItemName.rockman))
+        self.multiworld.push_precollected(self.create_item(ItemName.forte))
+
+    # Starting Access Codes
+    if self.options.starting_access_codes == self.options.StartingAccessCodes.option_vanilla:
+        starting_access_codes = random.sample(access_codes_table, k=3)
+    else:
+        starting_access_codes = random.sample(access_codes_table, k=1)
+
+    for access_code in access_codes_table:
+        if access_code not in starting_access_codes:
+            itempool.append(self.create_item(access_code))
+        else:
+            self.multiworld.push_precollected(self.create_item(access_code))
