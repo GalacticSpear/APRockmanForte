@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from .items import abilities_table, access_codes_table
+from .items import abilities_table
 from Options import Choice, OptionGroup, PerGameCommonOptions, Range, Toggle, OptionSet
 
 # ------------------------ GENERAL OPTIONS ------------------------
@@ -31,22 +31,6 @@ class StartingAccessCodes(Choice):
     option_classic = 1
 
     default = option_vanilla
-
-class BlacklistedAccessCodes(OptionSet):
-    """
-    List of access codes that should not appear at the start of the game, valid options:
-    - Cold Man Access Codes
-    - Astro Man Access Codes
-    - Ground Man Access Codes
-    - Burner Man Access Codes
-    - Pirate Man Access Codes
-    - Dynamo Man Access Codes
-    - Tengu Man Access Codes
-    - Magic Man Access Codes
-    """
-    display_name = "Blacklisted Starting Access Codes"
-    default = {}
-    valid_keys = {access_code for access_code in access_codes_table}
 
 class AbilityShuffle(OptionSet):
     """
@@ -183,7 +167,6 @@ class RockmanForteOptions(PerGameCommonOptions):
     starting_character: StartingCharacter
     starting_access_codes: StartingAccessCodes
     ability_shuffle: AbilityShuffle
-    blacklisted_access_codes: BlacklistedAccessCodes
 
     cds_required: CDsRequired
     robot_masters_required: RobotMastersRequired
@@ -202,7 +185,7 @@ class RockmanForteOptions(PerGameCommonOptions):
 option_groups = [
     OptionGroup(
         "General Options",
-        [StartingCharacter, StartingAccessCodes, BlacklistedAccessCodes, AbilityShuffle],
+        [StartingCharacter, StartingAccessCodes, AbilityShuffle],
     ),
     OptionGroup(
         "Goals",
