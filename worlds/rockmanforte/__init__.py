@@ -1,28 +1,13 @@
-from collections.abc import Mapping
-from typing import Any
+# from collections.abc import Mapping
+# from typing import Any
 
-# Imports of base Archipelago modules must be absolute.
 from worlds.AutoWorld import World
 
-# Imports of your world's files must be relative.
 from . import items, locations, regions, rules#, web_world
 from . import names as ItemName
 from . import options as rockmanforte_options  # rename due to a name conflict with World.options
 
-# APQuest will go through all the parts of the world api one step at a time,
-# with many examples and comments across multiple files.
-# If you'd rather read one continuous document, or just like reading multiple sources,
-# we also have this document specifying the entire world api:
-# https://github.com/ArchipelagoMW/Archipelago/blob/main/docs/world%20api.md
 
-
-# The world class is the heart and soul of an apworld implementation.
-# It holds all the data and functions required to build the world and submit it to the multiworld generator.
-# You could have all your world code in just this one class, but for readability and better structure,
-# it is common to split up world functionality into multiple files.
-# This implementation in particular has the following additional files, each covering one topic:
-# regions.py, locations.py, rules.py, items.py, options.py and web_world.py.
-# It is recommended that you read these in that specific order, then come back to the world class.
 class RockmanForteWorld(World):
     """
     Rockman & Forte is peak gaming experience
@@ -32,22 +17,16 @@ class RockmanForteWorld(World):
     game = "Rockman & Forte"
 
     # The WebWorld is a definition class that governs how this world will be displayed on the website.
-    #web = web_world.APQuestWebWorld()
+    #web = web_world.RockmanForteWebWorld()
 
-    # This is how we associate the options defined in our options.py with our world.
-    # (Note: options.py has been imported as "apquest_options" at the top of this file to avoid a name conflict)
     options_dataclass = rockmanforte_options.RockmanForteOptions
-    options: rockmanforte_options.RockmanForteOptions  # Common mistake: This has to be a colon (:), not an equals sign (=).
+    options: rockmanforte_options.RockmanForteOptions
 
-    # Our world class must have a static location_name_to_id and item_name_to_id defined.
-    # We define these in regions.py and items.py respectively, so we just set them here.
     location_name_to_id = locations.location_table
     item_name_to_id = items.item_table
-
-    # There is always one region that the generator starts from & assumes you can always go back to.
-    # This defaults to "Menu", but you can change it by overriding origin_region_name.
     origin_region_name = "Stage Select"
 
+"""
     # Our world class must have certain functions ("steps") that get called during generation.
     # The main ones are: create_regions, set_rules, create_items.
     # For better structure and readability, we put each of these in their own file.
@@ -94,3 +73,4 @@ class RockmanForteWorld(World):
         return self.options.as_dict(
             "hard_mode", "hammer", "extra_starting_chest", "confetti_explosiveness", "player_sprite"
         )
+"""
