@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from BaseClasses import Entrance, Region
 
 if TYPE_CHECKING:
-    from .world import RockmanForteWorld
+    from . import RockmanForteWorld
 
 def create_and_connect_regions(world: RockmanForteWorld) -> None:
     create_all_regions(world)
