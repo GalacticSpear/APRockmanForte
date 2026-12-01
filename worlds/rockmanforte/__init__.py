@@ -5,6 +5,7 @@ from worlds.AutoWorld import World
 
 from . import items, locations, regions, rules#, web_world
 from . import names as ItemName
+from . import names as LocationName
 from . import options as rockmanforte_options  # rename due to a name conflict with World.options
 
 
@@ -78,6 +79,36 @@ class RockmanForteWorld(World):
         itempool += [self.create_filler() for _ in range(needed_number_of_filler_items)]
         self.multiworld.itempool += itempool
 
+        # Event Items
+        stage_clears = {
+            LocationName.cold_man_clear,
+            LocationName.astro_man_clear,
+            LocationName.ground_man_clear,
+            LocationName.burner_man_clear,
+            LocationName.pirate_man_clear,
+            LocationName.dynamo_man_clear,
+            LocationName.tengu_man_clear,
+            LocationName.magic_man_clear
+        }
+
+        crystals = {
+            LocationName.crystal_ice_wall,
+            LocationName.crystal_copy_vision,
+            LocationName.crystal_spread_drill,
+            LocationName.crystal_wave_burner,
+            LocationName.crystal_remote_mine,
+            LocationName.crystal_lightning_bolt,
+            LocationName.crystal_tengu_blade,
+            LocationName.crystal_magic_card
+        }
+
+        for stage_name in stage_clears:
+            self.multiworld.get_location(stage_name, self.player).place_locked_item(self.create_item(ItemName.stage_clear))
+        for crystal_location in crystals:
+            self.multiworld.get_location(crystal_location, self.player).place_locked_item(self.create_item(ItemName.crystal))
+
+        self.multiworld.get_location(LocationName.king_1, self.player).place_locked_item(self.create_item(ItemName.king1_clear))
+        self.multiworld.get_location(LocationName.king_2, self.player).place_locked_item(self.create_item(ItemName.king2_clear))
 """
     # Our world class must have certain functions ("steps") that get called during generation.
     # The main ones are: create_regions, set_rules, create_items.
