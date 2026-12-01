@@ -59,9 +59,9 @@ class RockmanForteWorld(World):
             else:
                 self.multiworld.push_precollected(self.create_item(ability))
 
-        # Major Items
-        itempool += [self.create_item(items.common_item_table.cd) for _ in range(100)]
-        itempool += [self.create_item(items.common_item_table.bigbolt) for _ in range(8)]
+        # Special Items
+        itempool += [self.create_item(ItemName.cd) for _ in range(100)]
+        itempool += [self.create_item(ItemName.big_bolt) for _ in range(8)]
 
         # Other Items
         for upgrade in items.both_upgrades_table:
