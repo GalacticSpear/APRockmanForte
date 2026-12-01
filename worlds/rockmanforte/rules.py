@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from options import CheckpointTeleporter, FinalStagesCheckpoints, RobotMasterWeakness
+from .options import CheckpointTeleporter, FinalStagesCheckpoints, RobotMasterWeakness, CrystalsRequired
 from rule_builder.field_resolvers import FromOption
 from rule_builder.options import OptionFilter
 from rule_builder.rules import Has, HasAll, CanReachLocation, HasAny
@@ -12,7 +12,7 @@ import names as LocationName
 from .options import LogicDifficulty, CDsRequired, RobotMastersRequired
 
 if TYPE_CHECKING:
-    from .world import RockmanForteWorld
+    from . import RockmanForteWorld
 
 #Character
 Rockman = Has(ItemName.rockman)
@@ -47,6 +47,7 @@ CanDirectionalShot = HasAll(ItemName.forte, ItemName.directional_shots)
 CanDoubleJump = HasAll(ItemName.forte, ItemName.double_jump)
 
 #Utilities
+SpikeSaver = Has(ItemName.spike_saver)
 RushSearch = HasAll(ItemName.rockman, ItemName.rush_search)
 CDFinder = HasAll(ItemName.rockman, ItemName.rush_search, ItemName.cd_finder)
 HyperShot = HasAll(ItemName.forte, ItemName.hyper_shot)
@@ -62,12 +63,12 @@ ExtraAerialMovement = CanDoubleJump | IceWall | TrebleBoost
 
 #Final Stages Unlock Requirements
 EnoughCDs = Has(ItemName.cd, count=FromOption(CDsRequired))
-#EnoughCrystals
-EnoughRobotMasters = Has(ItemName.stage_clears, count=FromOption(RobotMastersRequired))
+EnoughStageClears = Has(ItemName.stage_clears, count=FromOption(RobotMastersRequired))
+EnoughCrystals = Has(ItemName.crystal, count=FromOption(CrystalsRequired))
 AutoShopW2Unlock = Has(ItemName.stage_clears, count=3)
 AutoShopW3Unlock = Has(ItemName.stage_clears, count=6)
-King1Clear = CanReachLocation(LocationName.king_1)
-King2Clear = CanReachLocation(LocationName.king_2)
+King1Clear = Has(ItemName.king1_clear)
+King2Clear = Has(ItemName.king2_clear)
 
 #Difficulty Setting
 NormalDifficulty = [OptionFilter(LogicDifficulty, LogicDifficulty.option_normal)]
@@ -106,8 +107,8 @@ def set_all_rules(world: RockmanForteWorld) -> None:
 
 def set_all_entrance_rules(world: RockmanForteWorld) -> None:
     stage_select = world.get_region("Stage Select")
-    king_1 = world.get_region("King 1")
-    king_2 = world.get_region("King 2")
+    king_1 = world.get_region("King Stage 1")
+    king_2 = world.get_region("King Stage 2")
 
     world.set_entrance(stage_select, world.get_region("Robot Museum"))
     world.set_entrance(stage_select, world.get_region("Auto Shop Wave 1"))
@@ -122,9 +123,9 @@ def set_all_entrance_rules(world: RockmanForteWorld) -> None:
     world.set_entrance(stage_select, world.get_region("Magic Man"), AccessCode_MagicMan)
     world.set_entrance(stage_select, world.get_region("Auto Shop Wave 2"), AutoShopW2Unlock)
     world.set_entrance(stage_select, world.get_region("Auto Shop Wave 3"), AutoShopW3Unlock)
-    world.set_entrance(stage_select, king_1, EnoughCDs)
+    world.set_entrance(stage_select, king_1, EnoughCDs & EnoughCrystals & EnoughStageClears)
     world.set_entrance(king_1, king_2, King1Clear)
-    world.set_entrance(king_2, world.get_region("Wily"), King2Clear)
+    world.set_entrance(king_2, world.get_region("Wily Stage"), King1Clear & King2Clear)
 
 
 def set_all_region_rules(world: RockmanForteWorld) -> None:
@@ -227,13 +228,14 @@ def set_all_location_rules(world: RockmanForteWorld) -> None:
     world.set_rule(world.get_location(LocationName.astro_man_cd12_forte), TrebleBoost)
 
     # Ground Man Locations
+    world.set_rule(world.get_location(LocationName.ground_man_cd01_crash), SpikeSaver | LightingBolt)
     world.set_rule(world.get_location(LocationName.ground_man_cd02_needle), ExtraAerialMovement)
+    world.set_rule(world.get_location(LocationName.ground_man_cd03_drill), SpikeSaver)
     world.set_rule(world.get_location(LocationName.ground_man_cd04_pharaoh), ExtraAerialMovement & CanShotDown)
     world.set_rule(world.get_location(LocationName.ground_man_cd08_sword), CanShotDown)
     world.set_rule(world.get_location(LocationName.ground_man_cd09_uranus), CanSlide)
     world.set_rule(world.get_location(LocationName.ground_man_cd10_sunstar), WaveBurner)
-    if world.options.skip_groundman_cd.option_false:
-        world.set_rule(world.get_location(LocationName.ground_man_cd11_ground), RushSearch)
+    world.set_rule(world.get_location(LocationName.ground_man_cd11_ground), RushSearch)
     world.set_rule(world.get_location(LocationName.ground_man_cd12_beat), RushSearch)
     world.set_rule(world.get_location(LocationName.ground_man_cd13_auto), CanSlide & RushSearch)
 
@@ -243,9 +245,10 @@ def set_all_location_rules(world: RockmanForteWorld) -> None:
     world.set_rule(world.get_location(LocationName.burner_man_cd04_hard), ExtraAerialMovement)
     world.set_rule(world.get_location(LocationName.burner_man_cd05_flame), RushSearch)
     world.set_rule(world.get_location(LocationName.burner_man_cd07_slash), ExtraAerialMovement)
+    world.set_rule(world.get_location(LocationName.burner_man_cd08_search), SpikeSaver | TrebleBoost)
     world.set_rule(world.get_location(LocationName.burner_man_cd09_pluto), RushSearch)
     world.set_rule(world.get_location(LocationName.burner_man_cd10_storm), CanSlide & SpreadDrill)
-    world.set_rule(world.get_location(LocationName.burner_man_cd11_burner), IceWall | TrebleBoost) #SpikeSaver too for IceWall
+    world.set_rule(world.get_location(LocationName.burner_man_cd11_burner), (SpikeSaver & IceWall) | TrebleBoost)
     world.set_rule(world.get_location(LocationName.burner_man_cd12_king), CanSlide & SpreadDrill & WaveBurner)
 
     # Pirate Man Locations
@@ -284,11 +287,6 @@ def set_all_location_rules(world: RockmanForteWorld) -> None:
     world.set_rule(world.get_location(LocationName.magic_man_cd09_quint), RushSearch)
     world.set_rule(world.get_location(LocationName.magic_man_cd11_magic), RushSearch)
     world.set_rule(world.get_location(LocationName.magic_man_cd12_blues), RushSearch)
-
-    #Spike Saver Checks (Still don't know how I will deal with them)
-    #world.set_rule(world.get_location(LocationName.ground_man_cd01_crash), SpikeSaver & LightingBolt)
-    #world.set_rule(world.get_location(LocationName.ground_man_cd03_drill), SpikeSaver)
-    #world.set_rule(world.get_location(LocationName.burner_man_cd08_search), SpikeSaver | TrebleBoost)
 
     # Crystal Gate Locations
     world.set_rule(world.get_location(LocationName.crystal_ice_wall_b), IceWall)
