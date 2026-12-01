@@ -26,6 +26,58 @@ class RockmanForteWorld(World):
     item_name_to_id = items.item_table
     origin_region_name = "Stage Select"
 
+    def create_all_items(self) -> str:
+        itempool = []
+
+        # Starting Character(s)
+        if self.options.starting_character.value == self.options.starting_character.option_rockman:
+            self.multiworld.push_precollected(self.create_item(ItemName.rockman))
+            itempool += [self.create_item(ItemName.forte)]
+        elif self.options.starting_character.value == self.options.starting_character.option_forte:
+            self.multiworld.push_precollected(self.create_item(ItemName.forte))
+            itempool += [self.create_item(ItemName.rockman)]
+        else:
+            self.multiworld.push_precollected(self.create_item(ItemName.rockman))
+            self.multiworld.push_precollected(self.create_item(ItemName.forte))
+
+        # Starting Access Codes
+        if self.options.starting_access_codes == self.options.starting_access_codes.option_vanilla:
+            starting_access_codes = self.random.sample(items.access_codes_table, k=3)
+        else:
+            starting_access_codes = self.random.sample(items.access_codes_table, k=1)
+
+        for access_code in items.access_codes_table:
+            if access_code not in starting_access_codes:
+                itempool.append(self.create_item(access_code))
+            else:
+                self.multiworld.push_precollected(self.create_item(access_code))
+
+        # Ability Shuffle
+        for ability in items.abilities_table:
+            if ability in self.options.ability_shuffle:
+                itempool.append(self.create_item(ability))
+            else:
+                self.multiworld.push_precollected(self.create_item(ability))
+
+        # Major Items
+        itempool += [self.create_item(items.common_item_table.cd) for _ in range(100)]
+        itempool += [self.create_item(items.common_item_table.bigbolt) for _ in range(8)]
+
+        # Other Items
+        for upgrade in items.both_upgrades_table:
+            itempool.append(self.create_item(upgrade))
+        for upgrade in items.rockman_upgrades_table:
+            itempool.append(self.create_item(upgrade))
+        for upgrade in items.forte_upgrades_table:
+            itempool.append(self.create_item(upgrade))
+
+        number_of_items = len(itempool)
+        number_of_unfilled_locations = len(self.multiworld.get_unfilled_locations(self.player))
+        needed_number_of_filler_items = number_of_unfilled_locations - number_of_items
+
+        itempool += [self.create_filler() for _ in range(needed_number_of_filler_items)]
+        self.multiworld.itempool += itempool
+
 """
     # Our world class must have certain functions ("steps") that get called during generation.
     # The main ones are: create_regions, set_rules, create_items.

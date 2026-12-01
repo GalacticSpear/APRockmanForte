@@ -1,6 +1,5 @@
 import typing
 import names as ItemName
-import random
 
 from BaseClasses import Item, ItemClassification
 
@@ -116,29 +115,3 @@ item_table = {
 }
 
 lookup_id_to_name: typing.Dict[int, str] = {data.code: item_name for item_name, data in item_table.items() if data.code}
-
-def create_all_items(self) -> str:
-    itempool = []
-
-    # Starting Character(s)
-    if self.options.starting_character.value == self.options.StartingCharacter.option_rockman:
-        self.multiworld.push_precollected(self.create_item(ItemName.rockman))
-        itempool += [self.create_item(ItemName.forte)]
-    elif self.options.starting_character.value == self.options.StartingCharacter.option_forte:
-        self.multiworld.push_precollected(self.create_item(ItemName.forte))
-        itempool += [self.create_item(ItemName.rockman)]
-    else:
-        self.multiworld.push_precollected(self.create_item(ItemName.rockman))
-        self.multiworld.push_precollected(self.create_item(ItemName.forte))
-
-    # Starting Access Codes
-    if self.options.starting_access_codes == self.options.StartingAccessCodes.option_vanilla:
-        starting_access_codes = random.sample(access_codes_table, k=3)
-    else:
-        starting_access_codes = random.sample(access_codes_table, k=1)
-
-    for access_code in access_codes_table:
-        if access_code not in starting_access_codes:
-            itempool.append(self.create_item(access_code))
-        else:
-            self.multiworld.push_precollected(self.create_item(access_code))
