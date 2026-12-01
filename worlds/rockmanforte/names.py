@@ -13,7 +13,7 @@ tengu_man_access = "Tengu Man Access Codes"
 magic_man_access = "Magic Man Access Codes"
 
 # Events
-stage_clears = "Stage Clear"
+stage_clear = "Stage Clear"
 crystal = "Crystal"
 crystal_gate = "Crystal Gate Access Codes"
 king1_clear = "King Stage 1 Clear"
