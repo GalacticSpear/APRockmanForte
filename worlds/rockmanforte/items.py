@@ -98,7 +98,9 @@ forte_upgrades_table = {
 events_table = {
     ItemName.stage_clears:      ItemData(STARTING_ID + 0x0037, ItemClassification.progression_skip_balancing),
     ItemName.crystal:           ItemData(STARTING_ID + 0x0038, ItemClassification.progression_skip_balancing),
-    ItemName.victory:           ItemData(STARTING_ID + 0x0039, ItemClassification.progression_skip_balancing)
+    ItemName.king1_clear:       ItemData(STARTING_ID + 0x0039, ItemClassification.progression_skip_balancing),
+    ItemName.king2_clear:       ItemData(STARTING_ID + 0x003A, ItemClassification.progression_skip_balancing),
+    ItemName.victory:           ItemData(STARTING_ID + 0x003B, ItemClassification.progression_skip_balancing)
 }
 
 item_table = {
